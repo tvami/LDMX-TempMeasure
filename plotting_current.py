@@ -6,7 +6,7 @@ import numpy as np
 class Keithley6485:
     """Class for reading Keithley 6485 Picoammeter via serial USB connection"""
     
-    def __init__(self, port="/dev/tty.usbserial-120", baudrate=9600, timeout=3.0):
+    def __init__(self, port, baudrate, timeout):
         """
         Initialize connection to Keithley 6485
         
@@ -134,7 +134,7 @@ class Keithley6485:
             # Set ARM:COUNT to 1 before reading
             self.write("SYST:ZCH OFF")
             print("Zero Check: OFF")
-            # self.write("ARM:COUNT 1")
+            self.write("ARM:COUNT 1")
             current_str = self.write_read("READ?")
             current_value = current_str.split(',')[0].replace('A', '')
             print(f"Current: {current_value} A")
@@ -197,14 +197,15 @@ def plot_current_realtime(keithley, duration, interval):
 # Usage in main()
 def main():
     print("\n" + "="*60)
-    keithley = Keithley6485(port="/dev/tty.usbserial-120", baudrate=9600)
+    # keithley = Keithley6485(port="/dev/tty.usbserial-120", baudrate=9600)
+    keithley = Keithley6485(port="/dev/ttyUSB0", baudrate=9600)
     if not keithley.connect():
         print("Failed to connect to device")
         return
     try:
         print("\n" + "="*60)
         print("Plotting Keithley 6485 Current in Real Time")
-        plot_current_realtime(keithley, duration=30, interval=1.0)
+        plot_current_realtime(keithley, duration=1000, interval=1.0)
     finally:
         print("Disconnecting from device.")
         keithley.disconnect()
